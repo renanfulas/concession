@@ -1,5 +1,7 @@
 # concession
 
+[![CI](https://github.com/renanfulas/concession/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/renanfulas/concession/actions/workflows/ci.yml) [![Security](https://github.com/renanfulas/concession/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/renanfulas/concession/actions/workflows/security.yml)
+
 Atendimento com RAG para operacao de concessoes de mobiliario urbano e midia
 exterior: registra defeitos com o prazo do contrato, atende o titular de dados
 com o prazo da LGPD e coloca os dois na mesma fila auditada do time.
