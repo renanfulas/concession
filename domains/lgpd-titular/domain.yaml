@@ -57,6 +57,17 @@ routing:
     - anpd
     - excluir meus
     - apagar meus
+    # Correcao de cadastro: sem estas, "quero corrigir meu e-mail cadastrado"
+    # ficava preso no canal de manutencao da mensagem anterior.
+    - corrigir meus
+    - corrigir meu
+    - atualizar meus
+    - atualizar meu cadastro
+    - meu cadastro
+    - meu e-mail
+    - meu email
+    - meu cpf
+    - minhas informacoes
 
 response:
   tone: claro e respeitoso
@@ -161,6 +172,11 @@ handoff:
 # nenhuma regra deste dominio usa `low` hoje (ver docs/project-map.md).
 sla:
   basis: "LGPD art. 19, II: até 15 dias para a declaração completa (normal). Urgente e alta são metas internas de demonstração."
+  # O incidente urgente nao pode citar os 15 dias do titular.
+  basis_by_priority:
+    urgent: "Meta interna (demo): triagem de incidente de dados em até 4 horas"
+    high: "Meta interna (demo): dados de terceiros ou reclamação à autoridade, 24 horas"
+    normal: "LGPD art. 19, II: até 15 dias para a declaração completa (acesso); exclusão e correção seguem regulamento (art. 18, §5º), com 15 dias como meta interna (demo)"
   urgent_minutes: 240     # 4h  - triagem de incidente (meta interna demo)
   high_minutes: 1440      # 24h - terceiros / autoridade (meta interna demo)
   normal_minutes: 21600   # 15 dias - pedido do titular (acesso: art. 19, II; demais: meta interna demo)

@@ -38,19 +38,19 @@ def domain() -> DomainConfig:
 
 
 @pytest.mark.parametrize(
-    ("question", "expected_priority", "deadline"),
+    ("question", "expected_priority", "deadline", "item"),
     [
-        ("Tem fio exposto soltando faisca no abrigo ABR-1104", "urgent", timedelta(hours=4)),
-        ("O relogio REL-0423 esta com a tela apagada", "high", timedelta(hours=24)),
-        ("Recebemos uma notificação da fiscalização", "high", timedelta(hours=24)),
-        ("O relógio está com a hora errada", "normal", timedelta(hours=48)),
-        ("O banco do abrigo ABR-1290 está solto", "normal", timedelta(hours=48)),
-        ("Tem um fio solto no abrigo ABR-1104", "urgent", timedelta(hours=4)),
-        ("Picharam o relogio da Praca da Se", "low", timedelta(days=5)),
+        ("Tem fio exposto soltando faisca no abrigo ABR-1104", "urgent", timedelta(hours=4), "3.1"),
+        ("O relogio REL-0423 esta com a tela apagada", "high", timedelta(hours=24), "3.2"),
+        ("Recebemos uma notificação da fiscalização", "high", timedelta(hours=24), "3.5"),
+        ("O relógio está com a hora errada", "normal", timedelta(hours=48), "3.3"),
+        ("O banco do abrigo ABR-1290 está solto", "normal", timedelta(hours=48), "3.3"),
+        ("Tem um fio solto no abrigo ABR-1104", "urgent", timedelta(hours=4), "3.1"),
+        ("Picharam o relogio da Praca da Se", "low", timedelta(days=5), "3.4"),
     ],
 )
 def test_defect_maps_to_priority_and_contract_deadline(
-    domain: DomainConfig, question: str, expected_priority: str, deadline: timedelta
+    domain: DomainConfig, question: str, expected_priority: str, deadline: timedelta, item: str
 ) -> None:
     reasons = HandoffService().inspect_question(domain, question)
     priority = resolve_case_priority(domain, reasons)
@@ -60,6 +60,8 @@ def test_defect_maps_to_priority_and_contract_deadline(
     sla = compute_sla(priority, OPENED, "open", OPENED, GLOBAL_SETTINGS, domain_sla=override)
     assert sla.deadline_at == OPENED + deadline
     assert "demo" in sla.basis.lower()
+    # A base mostrada no cartao e na fila cita o item do anexo daquele prazo.
+    assert f"item {item}" in sla.basis or f"{item} (" in sla.basis
 
 
 def test_highest_priority_wins_when_vandalism_also_creates_risk(domain: DomainConfig) -> None:

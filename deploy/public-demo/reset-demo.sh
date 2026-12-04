@@ -31,5 +31,7 @@ set +a
 cd "$base"
 /opt/concession-demo/bin/migrate-demo.sh
 .venv/bin/python -m scripts.seed_demo_cases
+# Intake de solucoes de IA: sem isto a tela /team/intake abre vazia.
+.venv/bin/python -m scripts.seed_demo_ai_solutions
 
 echo "concession demo reset at $(date -u +%Y-%m-%dT%H:%M:%SZ)"

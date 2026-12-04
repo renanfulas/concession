@@ -23,6 +23,10 @@ dependencies = [
     "pyyaml>=6.0.1,<7.0.0",
     "requests>=2.32.0,<3.0.0",
     "cryptography>=50.0.2,<51.0.0",
+    # Compatibilidade: a telemetria do FastAPI 0.165.x chama get_logger() com
+    # uma assinatura que o opentelemetry-api 1.46 removeu, e toda requisicao
+    # quebra com TypeError. Tirar o teto quando o FastAPI acompanhar.
+    "opentelemetry-api<1.46.0",
 ]
 
 [project.optional-dependencies]

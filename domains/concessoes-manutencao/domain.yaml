@@ -202,6 +202,12 @@ handoff:
 # knowledge/articles/anexo-niveis-de-servico.md.
 sla:
   basis: "Anexo de Níveis de Serviço (demo), item 3: prazos fictícios para demonstração"
+  # A base que aparece no cartão do chamado e na fila, por prioridade.
+  basis_by_priority:
+    urgent: "Anexo de Níveis de Serviço (demo), item 3.1: risco a pessoas, 4 horas"
+    high: "Anexo de Níveis de Serviço (demo), itens 3.2 (tela ou relógio inoperante) e 3.5 (notificação da fiscalização): 24 horas"
+    normal: "Anexo de Níveis de Serviço (demo), item 3.3: informação incorreta e demais defeitos, 48 horas"
+    low: "Anexo de Níveis de Serviço (demo), item 3.4: conservação e limpeza, 5 dias"
   urgent_minutes: 240     # 4h   - risco a pessoas (item 3.1)
   high_minutes: 1440      # 24h  - tela inoperante / fiscalizacao (itens 3.2 e 3.5)
   normal_minutes: 2880    # 48h  - informacao incorreta / demais defeitos (item 3.3)

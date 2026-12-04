@@ -275,6 +275,13 @@ class SeededCase:
 # --------------------------------------------------------------------------- #
 
 
+def public_demo_enabled(environ: Any = None) -> bool:
+    """``ENABLE_PUBLIC_DEMO_LOGIN=true``: the seeds may run on the demo's own database."""
+
+    env = os.environ if environ is None else environ
+    return str(env.get("ENABLE_PUBLIC_DEMO_LOGIN", "")).strip().lower() == "true"
+
+
 def check_environment(
     app_env: str | None,
     database_url: str | None,
@@ -688,7 +695,7 @@ def main(argv: list[str] | None = None) -> int:
     app_env = os.environ.get("APP_ENV")
     database_url = os.environ.get("DATABASE_URL")
     identity_hash_secret = os.environ.get("IDENTITY_HASH_SECRET")
-    public_demo = os.environ.get("ENABLE_PUBLIC_DEMO_LOGIN", "").strip().lower() == "true"
+    public_demo = public_demo_enabled()
     try:
         if args.reset:
             counts = reset_demo_cases(

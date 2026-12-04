@@ -104,7 +104,10 @@ O Caddy bloqueia o resto (`/chat`, `/domains`, `/ingestion`, `/internal`,
      deploy/public-demo/concession-demo-reset.service \
      deploy/public-demo/concession-demo-reset.timer /etc/systemd/system/
    systemctl daemon-reload
-   systemctl enable concession-demo concession-demo-reset.timer
+   # --now no timer: so com enable ele so arma depois de um reboot.
+   systemctl enable concession-demo
+   systemctl enable --now concession-demo-reset.timer
+   systemctl list-timers concession-demo-reset.timer   # deve mostrar o proximo disparo
    ```
 
 7. **Primeira release e seed**: gerar o tarball no repositorio
@@ -112,7 +115,8 @@ O Caddy bloqueia o resto (`/chat`, `/domains`, `/ingestion`, `/internal`,
    `/tmp`, rodar `/opt/concession-demo/bin/release.sh /tmp/concession-<id>.tar.gz <id>`
    (cria o venv, aplica as migrations na ordem da CI com `migrate-demo.sh`,
    liga o servico e confere `/health`) e depois
-   `systemctl start concession-demo-reset` para carregar os casos do seed.
+   `systemctl start concession-demo-reset` para carregar os casos do seed e as
+   solucoes ficticias do intake de IA.
 8. **Caddy**: copia datada do Caddyfile em `/etc/caddy/backups/`, colar
    `deploy/public-demo/Caddyfile.snippet` no fim, `caddy validate --config
    /etc/caddy/Caddyfile --adapter caddyfile` e `systemctl reload caddy` so se

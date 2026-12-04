@@ -18,7 +18,8 @@ funcoes). O unico ajuste direto e a linha do tempo de cada solucao, recuada
 junto com os eventos para o semaforo ter cores diferentes no momento do seed.
 
 Guardas: as mesmas de ``seed_demo_cases`` (``APP_ENV`` explicito em
-development/test e banco local). Marca: tudo que o seed cria foi submetido pela
+development/test e banco local; na demo publica, ``ENABLE_PUBLIC_DEMO_LOGIN=true``
+libera so o ``APP_ENV``, e o banco continua tendo de ser local). Marca: tudo que o seed cria foi submetido pela
 pessoa ficticia da BU; ``--reset`` apaga so essas solucoes (os eventos vao
 junto) e remove a pessoa ficticia. As referencias ``IA-AAAA-NNNN`` seguem a
 sequencia do banco, entao mudam a cada novo seed.
@@ -49,6 +50,7 @@ from scripts.seed_demo_cases import (
     _runtime_settings,
     _upsert_staff,
     check_environment,
+    public_demo_enabled,
 )
 
 # Faixa ficticia: +55 11 90000-0002. Nunca um numero real.
@@ -291,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
     database_url = os.getenv("DATABASE_URL")
     identity_secret = os.getenv("IDENTITY_HASH_SECRET", "")
     try:
-        check_environment(os.getenv("APP_ENV"), database_url)
+        check_environment(os.getenv("APP_ENV"), database_url, public_demo=public_demo_enabled())
         if not identity_secret:
             raise SeedRefused("seed de demonstracao recusado: IDENTITY_HASH_SECRET ausente")
         if args.reset:
