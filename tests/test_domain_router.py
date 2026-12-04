@@ -163,6 +163,13 @@ def _real_router() -> DomainRouter:
         # "imagem" sozinho empatava "painel sem imagem" com o canal de privacidade.
         ("O painel PNL-2044 esta sem imagem", "concessoes-manutencao"),
         ("Quero saber onde fica guardada a minha imagem", "lgpd-titular"),
+        # Correcao de cadastro: no site, ficava presa no canal de manutencao.
+        ("Meu CPF é 123.456.789-09 e quero corrigir meu e-mail cadastrado", "lgpd-titular"),
+        ("Quero atualizar meu cadastro", "lgpd-titular"),
+        ("Preciso corrigir meus dados", "lgpd-titular"),
+        # "corrigir" sozinho continua sendo do relogio.
+        ("Preciso corrigir o horário do relógio REL-0423", "concessoes-manutencao"),
+        ("O relógio está com a hora errada, dá pra corrigir?", "concessoes-manutencao"),
     ],
 )
 def test_real_configs_route_to_expected_domain(text: str, expected_domain: str) -> None:
