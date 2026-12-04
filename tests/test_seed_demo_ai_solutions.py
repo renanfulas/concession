@@ -59,3 +59,21 @@ def test_seed_refuses_a_remote_database(monkeypatch) -> None:
     monkeypatch.setenv("IDENTITY_HASH_SECRET", "x")
 
     assert seed.main([]) == 2
+
+
+def test_public_demo_lifts_only_the_app_env_check(monkeypatch, capsys) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("ENABLE_PUBLIC_DEMO_LOGIN", "true")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:secret@db.example.invalid/db")
+    monkeypatch.setenv("IDENTITY_HASH_SECRET", "x")
+    assert seed.main([]) == 2
+    assert "host do banco" in capsys.readouterr().err
+
+    # Banco local: a guarda de ambiente passa e o seed segue ate o segredo.
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:secret@127.0.0.1/db")
+    monkeypatch.setenv("IDENTITY_HASH_SECRET", "")
+    assert seed.main([]) == 2
+    error = capsys.readouterr().err
+    assert "IDENTITY_HASH_SECRET" in error
+    assert "APP_ENV" not in error
+
