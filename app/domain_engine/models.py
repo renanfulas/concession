@@ -82,10 +82,14 @@ class DomainSlaConfig(DomainModel):
     LGPD data-subject requests) declares them here instead of inheriting the
     global ``SUPPORT_SLA_MINUTES_*`` values. Unset priorities keep the global
     value. ``basis`` names where the deadlines come from (clause, article) and is
-    shown to staff next to the SLA explanation.
+    shown to staff next to the SLA explanation. ``basis_by_priority`` gives one
+    priority its own basis (an urgent incident under a 4-hour internal target
+    must not cite the 15-day legal deadline); priorities without one use
+    ``basis``.
     """
 
     basis: str = ""
+    basis_by_priority: dict[CasePriority, str] = Field(default_factory=dict)
     urgent_minutes: int | None = Field(default=None, ge=1)
     high_minutes: int | None = Field(default=None, ge=1)
     normal_minutes: int | None = Field(default=None, ge=1)
@@ -99,6 +103,9 @@ class DomainSlaConfig(DomainModel):
             "low": self.low_minutes,
         }
         return {priority: minutes for priority, minutes in values.items() if minutes is not None}
+
+    def basis_for(self, priority: str) -> str:
+        return (self.basis_by_priority.get(priority) or self.basis).strip()  # type: ignore[call-overload]
 
 
 class DomainKnowledgeConfig(DomainModel):

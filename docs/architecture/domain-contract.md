@@ -78,6 +78,8 @@ handoff:
 
 sla:                        # opcional: prazos do console para este dominio
   basis: "Anexo de SLA do contrato, item 3"
+  basis_by_priority:        # opcional: base propria de uma prioridade
+    urgent: "Anexo de SLA do contrato, item 3.1: risco a pessoas, 4 horas"
   urgent_minutes: 240
   high_minutes: 1440
   normal_minutes: 2880
@@ -133,7 +135,11 @@ feature_flags:
 - `sla` (opcional) sobrescreve, para os casos deste dominio, os minutos do SLA
   global (`SUPPORT_SLA_MINUTES_*`) nas prioridades declaradas; as demais herdam
   o global. `basis` diz de onde vem o prazo (clausula de contrato, artigo de lei)
-  e aparece em `sla.basis` na resposta do console. Use quando o prazo vem de
+  e aparece em `sla.basis` na resposta do console e no cartao do chamado.
+  `basis_by_priority` da a uma prioridade a sua propria base (um incidente
+  urgente com meta de 4 horas nao pode citar o prazo legal de 15 dias); as
+  prioridades sem base propria usam `basis`. A base fica gravada no caso na
+  abertura, como o prazo. Use quando o prazo vem de
   fora do time: contrato de concessao, LGPD art. 19. Codigo: `app/support/sla.py`.
   Na fila compartilhada do console (`sort=attention`) cada caso e ordenado pelo
   seu proprio prazo: semaforo (vermelho, amarelo, verde; pausados por ultimo),

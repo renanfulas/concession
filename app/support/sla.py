@@ -12,7 +12,7 @@ vermelhos e o ratio exibido e o tempo total (aproximacao declarada). Na Fase B
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Iterable, Mapping
 
@@ -71,6 +71,12 @@ class DomainSla:
 
     minutes_by_priority: Mapping[str, int]
     basis: str = ""
+    basis_by_priority: Mapping[str, str] = field(default_factory=dict)
+
+    def basis_for(self, priority: str) -> str:
+        """The basis of one priority's deadline; the domain basis otherwise."""
+
+        return (self.basis_by_priority.get(priority) or self.basis).strip()
 
 
 def domain_sla_overrides(domains: Iterable[Any]) -> dict[str, DomainSla]:
@@ -87,8 +93,11 @@ def domain_sla_overrides(domains: Iterable[Any]) -> dict[str, DomainSla]:
         if sla is None:
             continue
         minutes = sla.minutes_by_priority()
-        if minutes or sla.basis:
-            overrides[domain.name] = DomainSla(minutes_by_priority=minutes, basis=sla.basis)
+        by_priority = dict(getattr(sla, "basis_by_priority", None) or {})
+        if minutes or sla.basis or by_priority:
+            overrides[domain.name] = DomainSla(
+                minutes_by_priority=minutes, basis=sla.basis, basis_by_priority=by_priority
+            )
     return overrides
 
 
@@ -97,7 +106,7 @@ def resolve_case_sla_policy(
 ) -> tuple[int, str]:
     """Minutes and basis frozen into a new case when it opens (migration 020)."""
 
-    basis = domain_sla.basis if domain_sla is not None else ""
+    basis = domain_sla.basis_for(priority) if domain_sla is not None else ""
     return _sla_minutes(priority, settings, domain_sla), basis
 
 
@@ -167,7 +176,7 @@ def compute_sla(
             overdue_seconds=active_elapsed - sla_seconds,
             paused=paused,
         ),
-        basis=domain_sla.basis if domain_sla is not None else "",
+        basis=domain_sla.basis_for(priority) if domain_sla is not None else "",
     )
 
 

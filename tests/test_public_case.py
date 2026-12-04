@@ -76,7 +76,7 @@ def test_case_card_uses_the_domain_rules() -> None:
         "priority": "urgent",
         "priority_label": "Urgente",
         "deadline_label": "até 4 horas",
-        "basis": "Anexo de Níveis de Serviço (demo), item 3: prazos fictícios para demonstração",
+        "basis": "Anexo de Níveis de Serviço (demo), item 3.1: risco a pessoas, 4 horas",
         "channel_label": "Manutenção de Mobiliário Urbano",
     }
 
@@ -93,6 +93,19 @@ def test_privacy_case_card_has_the_legal_deadline() -> None:
     assert card["status"] == "aguardando_confirmacao"
     assert card["deadline_label"] == "até 15 dias"
     assert card["basis"].startswith("LGPD art. 19, II")
+
+
+def test_privacy_incident_card_cites_the_4_hour_target_not_15_days() -> None:
+    card = public_case_summary(
+        domain=_domain("lgpd-titular"),
+        priority="urgent",
+        handoff_status="handoff_queued",
+        request_id="abc18133",
+        settings=SETTINGS,
+    )
+    assert card is not None
+    assert card["deadline_label"] == "até 4 horas"
+    assert "4 horas" in card["basis"] and "15 dias" not in card["basis"]
 
 
 @pytest.mark.parametrize("status", ["handoff_not_required", "handoff_unavailable", ""])

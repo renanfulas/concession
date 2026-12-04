@@ -313,3 +313,55 @@ def test_domain_sla_config_rejects_non_positive_minutes() -> None:
 
     with pytest.raises(ValidationError):
         DomainSlaConfig(high_minutes=0)
+
+
+# --------------------------------------------------------------------------- #
+# Base do prazo por prioridade (basis_by_priority no bloco sla do dominio)
+# --------------------------------------------------------------------------- #
+
+
+def test_basis_by_priority_falls_back_to_the_domain_basis() -> None:
+    from app.support.sla import DomainSla
+
+    sla = DomainSla(
+        minutes_by_priority={"urgent": 240, "normal": 21600},
+        basis="Base geral",
+        basis_by_priority={"urgent": "Base do urgente"},
+    )
+    assert sla.basis_for("urgent") == "Base do urgente"
+    assert sla.basis_for("normal") == "Base geral"
+    assert DomainSla(minutes_by_priority={}, basis="So geral").basis_for("high") == "So geral"
+
+
+def test_lgpd_incident_does_not_cite_the_15_day_data_subject_deadline() -> None:
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from app.domain_engine.loader import DomainLoader
+    from app.support.sla import domain_sla_overrides, resolve_case_sla_policy
+
+    domain = DomainLoader(Path("domains")).load("lgpd-titular")
+    override = domain_sla_overrides([domain])["lgpd-titular"]
+    settings = SimpleNamespace(
+        support_sla_minutes_urgent=60,
+        support_sla_minutes_high=120,
+        support_sla_minutes_normal=480,
+        support_sla_minutes_low=1440,
+    )
+    urgent_minutes, urgent_basis = resolve_case_sla_policy("urgent", settings, override)
+    normal_minutes, normal_basis = resolve_case_sla_policy("normal", settings, override)
+    assert urgent_minutes == 240
+    assert "4 horas" in urgent_basis and "15 dias" not in urgent_basis
+    assert normal_minutes == 21600
+    assert "art. 19, II" in normal_basis
+
+
+def test_basis_by_priority_rejects_unknown_priorities() -> None:
+    import pytest as _pytest
+    from pydantic import ValidationError
+
+    from app.domain_engine.models import DomainSlaConfig
+
+    with _pytest.raises(ValidationError):
+        DomainSlaConfig(basis_by_priority={"critical": "x"})
+
